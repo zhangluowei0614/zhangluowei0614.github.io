@@ -415,7 +415,8 @@ html.dark .search-pill .mic svg{fill:#9aa0a6}
 #drawer .app-icon{width:54px;height:54px;box-shadow:0 1px 2px rgba(32,36,64,.16)}
 #drawer .app-label{font-size:12px;line-height:1.2;font-weight:400;color:#202124;text-shadow:none;max-width:82px}
 /* 抽屉打开时：状态栏去掉暗角（顶部灰带与真机图一致），手势条改成深色短条 */
-#screen.drawer-open #statusbar{background:none}
+#screen.drawer-open #statusbar{background:none;color:#000}
+#screen.drawer-open #statusbar::before{background:none}
 #screen.drawer-open #nav{align-items:flex-end;padding-bottom:4px}
 #screen.drawer-open .nav-pill{width:96px;height:3px;border-radius:2px;background:rgba(20,22,30,.6);box-shadow:none}
 /* ============ Voice Access（首次开启提示：引导去无障碍设置） ============ */
@@ -1627,242 +1628,6 @@ html.dark .dpv-table td{border-top-color:#4a4b50}
 /* ==== 二级页只保留一层返回栏 ==== */
 .app.acct-open .appbar{display:none !important}
 .app.acct-open .chrome-bar,.app.acct-open .topbar,.app.acct-open .app-bar{display:none !important}
-.app.acct-open #acctInApp > .appbar{display:flex !important}
-.app.acct-open #acctInApp > header.appbar{display:flex !important}
-.app.acct-open > .sub:not(#acctInApp){display:none !important}
-.app.acct-open > .sub.on#acctInApp{display:flex !important}
-/* ==== Google 账户中心 ==== */
-.acct-center{position:absolute;inset:0;background:#1b1b1f;color:var(--txt);z-index:80;display:none;flex-direction:column;isolation:isolate}
-.acct-center.on{display:flex}
-.ac-hero{display:flex;align-items:center;gap:10px;padding:calc(var(--sb-h) + 8px) 12px 10px;flex:none;background:#1b1b1f;border-bottom:1px solid var(--divide);position:relative;z-index:2}
-.ac-back,.ac-more{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--txt);display:flex;align-items:center;justify-content:center}
-.ac-back svg,.ac-more svg{width:19px;height:19px;fill:currentColor}
-.ac-title{flex:1;font-size:15px;font-weight:600}
-.ac-body{flex:1;overflow:auto;touch-action:pan-y;background:#1b1b1f;position:relative;z-index:1}
-.ac-profile{display:flex;gap:14px;align-items:flex-start;padding:18px 16px}
-.ac-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600;flex:none}
-.ac-pn{font-size:16px;font-weight:600}.ac-pm{font-size:12.5px;color:var(--txt2);margin-top:2px}
-.ac-manage{margin-top:10px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--primary);font-size:12.5px}
-.ac-sec{padding:14px 16px 6px;font-size:12px;color:var(--txt2)}
-.ac-row{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;border:0;background:transparent;color:var(--txt);text-align:left;border-bottom:1px solid var(--divide)}
-.ac-row.danger .ac-t{color:#F2B8B5}
-.ac-ic{width:34px;height:34px;border-radius:50%;background:var(--scontainer);display:flex;align-items:center;justify-content:center;color:var(--onpc);flex:none}
-.ac-ic svg{width:18px;height:18px;fill:currentColor}
-.ac-main{flex:1;min-width:0}.ac-t{display:block;font-size:14px}.ac-s{display:block;font-size:12px;color:var(--txt2);margin-top:2px}
-.ac-chev svg{width:16px;height:16px;fill:var(--txt3)}
-.ac-backrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border:0;background:transparent;color:var(--txt);font-size:14px}
-.ac-backrow svg{width:18px;height:18px;fill:currentColor}
-.ac-store{margin:6px 16px 12px;padding:12px 14px;border-radius:16px;background:var(--scontainer)}
-.ac-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
-.ac-bar i{display:block;height:100%;background:var(--primary)}
-.ac-st{font-size:12px;color:var(--txt2);margin-top:6px}
-.ac-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11.5px;color:var(--txt2)}
-.ac-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-/* ==== 远程浏览器（Chrome 风格，嵌在 Chrome 应用内） ==== */
-/* 远程浏览器：整块占满应用区，但要给底部手势导航条让出 --nav-h，
-   否则 .cr-bar（46px）会压在导航条下面 → 看起来“被遮挡 / 装不下手机框” */
-.cr-wrap{position:absolute;inset:0 0 var(--nav-h) 0;display:none;flex-direction:column;background:#202124;z-index:6}
-.cr-wrap.cr-on{display:flex}
-.cr-progress{height:2px;background:transparent;flex:none}.cr-progress i{display:block;height:100%;width:0;background:#8ab4f8;transition:width .25s}
-/* 画布按远端视口比例居中留边（letterbox）：不拉伸变形，
-   也让 crPoint() 的换算与真实显示位置严格一致 */
-.cr-stage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden;
-  display:flex;align-items:center;justify-content:center}
-.cr-canvas{display:block;background:#000;max-width:100%;max-height:100%}
-.cr-overlay{position:absolute;inset:0;outline:none;touch-action:none}
-.cr-kb{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
-.cr-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9aa0a6;font-size:12.5px;text-align:center;padding:0 18px;pointer-events:none}
-.cr-hint b{color:#e8eaed;font-size:14px}
-.cr-hint #crStatus{display:none;line-height:1.7}.cr-hint #crStatus.err{color:#f28b82}
-.cr-bar{display:flex;align-items:center;justify-content:space-around;gap:4px;height:46px;flex:none;background:#292a2d;border-top:1px solid #3c4043}
-.cr-btn{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#e8eaed;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.cr-btn:active{background:#3c4043}
-.cr-btn svg{width:19px;height:19px;fill:currentColor}
-.cr-btn.ghost{font-size:17px;color:#8ab4f8}
-.cr-wrap.cr-on ~ #chromeNotice{display:none}
-/* ==== 搜索栏 + API 卡片 ==== */
-.yt-searchrow{padding:10px 14px 6px}
-.yt-push-card .yp-s{display:block;padding:0 8px 9px;font-size:11px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* ==== 随机推送 + 嵌套浏览器 ==== */
-.yt-push-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;font-size:13px;color:var(--txt2)}
-.yt-push-head .pillbtn.small{height:28px;padding:0 10px;border-radius:14px;font-size:12px}
-/* 推荐卡片高度统一。原先大小不一有三个独立原因，缺一不可：
-   ① .yt-push-card 是 <button>，默认 display:block 是 shrink-to-fit ——
-      宽度由**文字内容**决定，所以每张卡宽度都不同（实测 103.8 / 108.0 / 139.8 …），
-      而 grid 的列其实是等宽的（145px 145px）。改成 flex + width:100% 让它填满格子。
-   ② 歌手行 .yp-s 是条件渲染的（没歌手就不输出）—— 有歌手比没歌手高一截
-      → HTML 里改成永远输出，没歌手时留空占位。
-   ③ 标题用 max-height:52px —— 1/2/3 行都合法，高度随标题长度变化。
-      另外 grid 每行按各自内容撑高，行与行之间不等高。
-      → 固定 height + -webkit-line-clamp:2；grid-auto-rows:1fr 让所有行等高。 */
-.yt-push-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;padding:0 14px 16px}
-.yt-push-card{position:relative;display:flex;flex-direction:column;width:100%;padding:0;border-radius:12px;overflow:hidden;background:var(--scontainer);text-align:left}
-.yt-push-card .yt-cover{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-/* 固定高度：两行 × 11.5px × 1.45 ≈ 33.4 + 上内边距 7 ≈ 41 */
-.yt-push-card .yp-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:7px 8px 0;font-size:11.5px;line-height:1.45;color:var(--txt);height:41px;overflow:hidden}
-/* 固定高度占位：没歌手时也要占住这块，否则卡片会矮一截 */
-.yt-push-card .yp-s{display:block;padding:4px 8px 9px;font-size:11px;line-height:1.35;color:var(--txt2);height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ytm-grid{grid-template-columns:1fr 1fr}
-.chrome-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--surface)}
-.chrome-wrap .cw-bar{display:none;padding:10px 14px;font-size:12px;line-height:1.6;color:#F2B8B5;background:rgba(217,48,37,.14)}
-.chrome-wrap .chrome-frame{flex:1;width:100%;border:0;background:#fff}
-/* ==== YouTube 空状态 ==== */
-.yt-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:44px 20px 20px;text-align:center}
-.ye-ic{width:64px;height:64px;border-radius:50%;background:var(--scontainer);display:flex;align-items:center;justify-content:center;color:var(--txt2)}
-.ye-ic svg{width:30px;height:30px;fill:currentColor}
-.yt-empty .ye-t{font-size:16px;font-weight:600}
-.yt-empty .ye-s{font-size:12.5px;color:var(--txt2);line-height:1.7;max-width:280px}
-.yt-empty .yt-urlrow{padding:10px 0 0;width:100%}
-/* 「播放错误说明（Error 153 等）」面板（.yt-errbox / .yb-*）已彻底移除，
-   播放失败不再显示任何调试向提示。 */
-/* ==== YouTube 嵌入规范面板 ==== */
-.yh-p{font-size:12.5px;color:var(--txt2);line-height:1.6;margin:2px 0 6px}
-.yh-h{font-size:13px;font-weight:600;margin:12px 0 4px}
-.yh-list{margin:0;padding-left:18px;font-size:12.5px;color:var(--txt2);line-height:1.75}
-.yh-list li{margin-bottom:3px}
-/* ==== youtu.be 播放器 ==== */
-/* 「视频未能加载，可尝试以下方式」那张排错卡片（.yt-fallback / .yf-*）已彻底移除，
-   播放页只用下面这个状态表达“连不上”：WiFi 图标 + 感叹号，下面一行小字「未联网」。 */
-.yt-player-offline{margin:6px 14px 10px;border-radius:14px;background:var(--bg1)}
-.yt-player-offline[hidden]{display:none}
-.yt-player-offline .offline-view{padding:22px 18px}
-.yt-urlrow{display:flex;gap:8px;padding:10px 14px 4px}
-.yt-urlrow input{flex:1;background:var(--scontainer);border:0;border-radius:12px;padding:10px 12px;color:var(--txt);font-size:13px}
-.yt-urlrow .pillbtn{height:38px;padding:0 14px;border-radius:19px}
-/* ==== 封面 ==== */
-.yt-thumb{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.yt-thumb img.yt-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.yt-thumb.has-cover{color:transparent}
-.yt-thumb .yt-dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.78);color:#fff;font-size:10.5px;line-height:1;padding:3px 5px;border-radius:4px;z-index:2}
-.yt-rel-row img.yt-thumb.small{object-fit:cover;background:#222}
-[data-act="ytm-play"]{position:relative}
-img.ytm-cover{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;margin-right:10px;display:block}
-img.ytm-cover.now{width:40px;height:40px}
-#ytmNow{display:flex;align-items:center}
-/* ==== YouTube 播放页排版 ==== */
-#app-youtube .sub{background:var(--surface);color:var(--txt)}
-#app-youtube .sub .appbody{background:transparent}
-#app-youtube #ytStage{margin:0 0 2px}
-#ytErr{padding:0 12px}
-#app-youtube .yt-related{padding:6px 4px 14px}
-#app-youtube .yt-rel-row img.yt-thumb.small{object-fit:cover}
-/* ==== 相册：左右切换箭头等高对齐 ==== */
-#photoPrev,#photoNext{width:40px;height:40px;min-width:40px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
-#photoPrev i,#photoNext i{display:flex;align-items:center;justify-content:center;width:24px;height:24px;line-height:0}
-#photoPrev svg,#photoNext svg{width:24px;height:24px;display:block}
-#photoPrev[disabled]{opacity:.32}
-/* ==== 相册：统一白色背景（Google 相册风格） ==== */
-#app-photos,#app-photos .appbody,#app-photos .appbar,#app-photos .sub,#photoViewer,#photoViewer .appbar,#photoGrid,#app-photos .sub{background:#fff;color:#202124}
-#photoGrid{background:#fff}
-#app-photos .appbar .title,#photoViewer .title{color:#202124}
-#app-photos .iconbtn,#photoViewer .iconbtn{color:#5f6368}
-#app-photos .section-label,#app-photos .ph-date{color:#5f6368;background:transparent}
-#app-photos .photo-cell .ph-label{color:#3c4043;text-shadow:none;background:rgba(255,255,255,.72)}
-#photoViewer #viewerStage{background:#fff}
-#photoViewer #viewerCaption{color:#5f6368}
-#photoViewer .pv-tools button{background:rgba(32,33,36,.08);color:#3c4043;backdrop-filter:none}
-#photoViewer .pv-tools button.on{background:#1a73e8;color:#fff}
-#app-photos .pillbtn,#app-photos .chip{background:#f1f3f4;color:#3c4043}
-/* ==== 文件预览 ==== */
-.preview-box{margin:8px 14px 12px;padding:12px;border-radius:16px;background:var(--scontainer)}
-.prev-head{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt2);margin-bottom:8px}
-.prev-head svg{width:16px;height:16px;fill:currentColor}
-.prev-text{max-height:240px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.7;white-space:pre-wrap;color:var(--txt);background:rgba(0,0,0,.22);border-radius:12px;padding:10px}
-.prev-media{display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden;min-height:120px}
-.prev-media img,.prev-media video{max-width:100%;max-height:230px;display:block}
-.prev-media img{cursor:zoom-in;transition:transform .2s ease}
-.prev-media img.zoomed{transform:scale(1.8);cursor:zoom-out}
-.prev-video{width:100%;aspect-ratio:16/9;background:#000}
-.prev-tip{font-size:11px;color:var(--txt3);margin-top:6px;text-align:center}
-.prev-audio{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;color:var(--txt2)}
-.pa-wave{flex:1;display:flex;align-items:center;gap:2px;height:34px}
-.pa-wave i{flex:1;background:var(--primary);border-radius:2px;opacity:.75}
-.prev-audio-el{width:100%}
-.prev-zip{border-radius:12px;background:rgba(0,0,0,.18);padding:6px 8px}
-.pz-row{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--divide);font-size:12.5px}
-.pz-row:last-child{border-bottom:0}
-.pz-row svg{width:16px;height:16px;fill:var(--txt2);flex:none}
-.pz-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pz-s{color:var(--txt2);font-size:11.5px}
-.pz-t{color:var(--txt3);font-size:11px;min-width:52px;text-align:right}
-.prev-apk{display:flex;align-items:center;gap:12px;padding:4px 2px 10px}
-.pa-ic{width:48px;height:48px;border-radius:12px;background:var(--primary);color:var(--onp);display:flex;align-items:center;justify-content:center;flex:none}
-.pa-n{font-size:14px;font-weight:600}
-.pa-s{font-size:11.5px;color:var(--txt2);margin-top:2px}
-.prev-perms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.pp-chip{font-size:11px;padding:4px 10px;border-radius:12px;background:var(--scontainer);color:var(--onpc)}
-.prev-pdf{background:rgba(0,0,0,.18);border-radius:12px;padding:10px}
-.pd-page{background:#fff;color:#222;border-radius:8px;padding:14px;font-size:11px}
-.pd-h{font-weight:700;font-size:13px;margin-bottom:8px}
-.pd-l{height:7px;background:#e6e6e6;border-radius:3px;margin:5px 0}
-.pd-b{height:60px;background:#f2f2f2;border-radius:6px;margin:8px 0}
-.prev-none{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;color:var(--txt2);font-size:12.5px}
-.prev-none svg{width:34px;height:34px;fill:var(--txt3)}
-.prev-openwith{margin-top:10px}
-.pow-t{font-size:12px;color:var(--txt2);margin-bottom:4px}
-.pow-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;color:var(--txt);font-size:13px;border-bottom:1px solid var(--divide)}
-.pow-row:last-child{border-bottom:0}
-.pow-row svg{width:16px;height:16px;fill:var(--txt2)}
-.pow-row svg:last-child{margin-left:auto;fill:var(--txt3)}
-/* ==== 真实播放器 ==== */
-.yt-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:8px}
-.yt-media{width:100%;height:100%;display:block;object-fit:contain;background:#000}
-.yt-frame{width:100%;height:100%;border:0;display:block}
-.yt-bar{height:3px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden;margin:2px 4px 8px}
-.yt-bar i{display:block;height:100%;width:0;background:var(--primary)}
-.yt-note,.yt-err{font-size:11.5px;color:var(--txt2);padding:4px 2px;text-align:center}
-.yt-err:empty{display:none}
-/* ==== 相册真实图片 ==== */
-.ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.photo-cell{overflow:hidden}
-.photo-cell .ph-label{position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.pv-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;display:block}
-#viewerStage{display:flex;align-items:center;justify-content:center;overflow:hidden}
-/* ==== 投屏 ==== */
-.cast-sub{font-size:12px;color:var(--txt2);margin:2px 0 8px}
-.cast-center{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 8px}
-.cast-spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--primary);animation:gvSpin 1s linear infinite}
-.cast-spin.sm{width:15px;height:15px;border-width:2px;flex:none}
-/* 设备发现条：搜索中 / 已找到 + 重新搜索 */
-.cast-scan{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--txt2);
-  background:var(--bg1);border-radius:12px;padding:9px 12px;margin:2px 0 10px}
-.cast-scan .cs-ok{display:flex;color:#34A853;flex:none}
-.cast-scan .cs-ok svg{width:15px;height:15px;fill:currentColor}
-.cast-scan.done span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cast-scan .pillbtn.small{flex:none;height:26px;padding:0 11px;font-size:11.5px;border-radius:13px}
-/* 应用栏上的投屏状态提示 */
-.cast-chip{display:flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;
-  background:var(--scontainer);color:var(--txt);font-size:11.5px;max-width:150px;overflow:hidden}
-.cast-chip[hidden]{display:none}
-.cast-chip svg{width:15px;height:15px;fill:currentColor;flex:none}
-.cast-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cast-chip.on{background:var(--pcontainer);color:var(--onpc)}
-.cast-chip.busy{background:var(--scontainer);color:var(--txt2)}
-.cast-chip.err{background:rgba(217,48,37,.16);color:#B3261E}
-.cast-ok,.cast-err{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.cast-ok{background:rgba(24,128,56,.2);color:#7BD88F}
-.cast-err{background:rgba(217,48,37,.2);color:#F2B8B5}
-.cast-ok svg,.cast-err svg{width:20px;height:20px;fill:currentColor}
-.cast-center .ct-t{font-size:14px;margin-top:4px}
-.cast-center .ct-s{font-size:12px;color:var(--txt2)}
-.cast-vol{display:flex;align-items:center;gap:10px;padding:12px 4px 4px}
-.cast-vol input{flex:1}
-.cast-vol svg{width:18px;height:18px;fill:var(--txt2)}
-.cast-ctl{display:flex;gap:8px;margin-top:8px}
-.cast-ctl .pillbtn{flex:1;height:38px;border-radius:19px}
-.cast-note{font-size:11.5px;color:var(--txt3);margin-top:8px;text-align:center}
-/* ==== 联系人表单 ==== */
-.ct-av-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px 8px}
-.ct-av{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:600}
-.ct-colors{display:flex;gap:8px}
-.ct-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent}
-.ct-dot:active{transform:scale(.92)}
-.ct-field{padding:6px 16px}
-.ct-field label{display:block;font-size:11.5px;color:var(--txt2);margin-bottom:4px}
-.ct-field input,.ct-field textarea{width:100%;background:var(--scontainer);border:0;border-radius:12px;padding:11px 12px;color:var(--txt);font-size:14px;font-family:inherit;resize:none}
-.ct-actions{display:flex;gap:10px;padding:14px 16px 4px}
-.ct-actions .pillbtn{flex:1;height:42px;border-radius:21px}
-.pillbtn.danger{background:rgba(217,48,37,.16);color:#F2B8B5}
 /* ==== Google 账户 ==== */
 .acct-hero{display:flex;align-items:center;gap:12px;padding:14px 16px}
 .acct-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:18px;flex:none}
@@ -3427,6 +3192,27 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
 .side.power-deco{right:auto;left:calc(50% + 194px);top:211px;width:6px;height:66px;border-radius:0 3px 3px 0}
 .side.volup{right:auto;left:calc(50% + 194px);top:317px;width:6px;height:58px;border-radius:0 3px 0 0}
 .side.voldown{right:auto;left:calc(50% + 194px);top:376px;width:6px;height:59px;border-radius:0 0 3px 0}
+/* ===== 遮罩边缘：跟随面板圆角，并裁切到手机边框 ===== */
+/* 应用抽屉：遮罩从抽屉面板顶部开始，跟随 28px 圆角，并使用纵向渐变 */
+#drawer::before{
+  top:49px;
+  border-radius:28px 28px 0 0;
+  -webkit-clip-path:inset(0 round 28px 28px 0 0);
+  clip-path:inset(0 round 28px 28px 0 0);
+  background:linear-gradient(180deg,rgba(250,250,255,.88) 0%,rgba(240,243,252,.62) 7%,rgba(230,235,248,.42) 100%);
+}
+/* 遮罩面板颜色固定；固定背景层给遮罩外区域铺统一颜色 */
+#drawerBg{position:absolute;inset:0;z-index:1390;display:none;pointer-events:none;background:var(--drawer-bg,#F0F3FA);border-radius:44px;clip-path:inset(0 round 44px)}
+#drawerBg.on{display:block}
+#drawer{background:transparent}
+#drawer::before{display:none}
+/* 应用抽屉遮罩增加透明度：固定背景层半透明，面板改用玻璃底 */
+#drawerBg{opacity:.72}
+.drawer-sheet{
+  background:rgba(242,244,251,.86);
+  backdrop-filter:blur(22px) saturate(1.08);
+  -webkit-backdrop-filter:blur(22px) saturate(1.08);
+}
 </style>
 </head>
 <body>
@@ -3494,6 +3280,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
           </div>
           <div class="dock" id="dock"></div>
         </div>
+        <div id="drawerBg" aria-hidden="true"></div>
         <div id="drawer" class="layer">
           <div class="drawer-sheet">
             <div class="drawer-handle"></div>
@@ -3732,7 +3519,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
               <h2 class="title">Messages</h2>
               <button class="iconbtn"><i data-ic="search"></i></button>
               <button class="iconbtn"><i data-ic="more"></i></button>
-              <div class="avatar small gavatar">M</div>
+              <div class="avatar small gavatar">L</div>
             </header>
             <div class="appbody no-pad">
               <div id="chatList"></div>
@@ -3979,7 +3766,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
                 <span class="gd-search-ic" data-act="drive-search"><i data-ic="search"></i></span>
                 <input id="driveSearch" placeholder="Search in Drive">
               </div>
-              <button class="gd-avatar" id="gdAvatar" data-act="g-account" aria-label="Google Account">M</button>
+              <button class="gd-avatar" id="gdAvatar" data-act="g-account" aria-label="Google Account">L</button>
             </header>
             <div class="list-search hidden" id="driveSearchRow"><i data-ic="search"></i><input id="driveSearchEcho" placeholder="Search Drive" tabindex="-1"></div>
             <div class="gd-tabs">
@@ -4112,7 +3899,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
               <h2 class="title">Gmail</h2>
               <button class="iconbtn" data-act="mail-search"><i data-ic="search"></i></button>
               <button class="iconbtn"><i data-ic="more"></i></button>
-              <div class="avatar small gavatar">M</div>
+              <div class="avatar small gavatar">L</div>
             </header>
             <div class="tabs">
               <button class="tabbtn on" data-gmail="inbox">Inbox</button>
@@ -4160,7 +3947,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
               <span class="flex1"></span>
               <button class="iconbtn" data-act="cast-toggle"><i data-ic="cast"></i></button>
               <button class="iconbtn"><i data-ic="search"></i></button>
-              <div class="avatar small gavatar">M</div>
+              <div class="avatar small gavatar">L</div>
             </header>
             <div class="appbody no-pad">
               <div id="ytOffline" class="yt-offline" role="status" aria-live="polite" hidden></div>
@@ -4195,7 +3982,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
             <header class="appbar">
               <h2 class="title">Play Store</h2>
               <button class="iconbtn" data-act="store-search"><i data-ic="search"></i></button>
-              <div class="avatar small gavatar">M</div>
+              <div class="avatar small gavatar">L</div>
             </header>
             <div class="appbody">
               <div class="list-search hidden" id="storeSearchRow"><i data-ic="search"></i><input id="storeSearch" placeholder="Search apps and games"></div>
@@ -4245,7 +4032,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
           <section class="app" id="app-weather">
             <header class="appbar">
               <h2 class="title">Weather</h2>
-              <div class="avatar small gavatar">M</div>
+              <div class="avatar small gavatar">L</div>
             </header>
             <div class="appbody">
               <div class="weather-hero">
@@ -4345,7 +4132,7 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
 
           <section class="app" id="app-google">
             <header class="appbar">
-              <div class="avatar small" data-acct-open="1" style="background:#0B57D0">M</div>
+              <div class="avatar small" data-acct-open="1" style="background:#0B57D0">L</div>
               <h2 class="title">Google</h2>
               <button class="iconbtn"><i data-ic="more"></i></button>
             </header>
@@ -7269,6 +7056,19 @@ function cancelDrawerSettle(){
   if(drawerAnim&&drawerAnim.raf)cancelAnimationFrame(drawerAnim.raf);
   drawerAnim=null;
 }
+let WP_BG_RGB=[232,234,246];
+function drawerBgColor(t){
+  const b=[240,243,250], a=WP_BG_RGB;
+  return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*t);}).join(',')+')';
+}
+function drawerTheme(p){
+  const scr=document.getElementById('screen');
+  if(scr)scr.style.setProperty('--drawer-bg',drawerBgColor(p));
+  ['drawerBg'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(el)el.classList.toggle('on',p>0.002);
+  });
+}
 function drawerApply(p){
   const d=$('#drawer'); if(!d)return;
   drawerP=clamp01(p);
@@ -7276,6 +7076,7 @@ function drawerApply(p){
   d.classList.remove('anim','out');
   d.style.opacity=String(drawerP);
   d.style.transform='translateY('+((1-drawerP)*90).toFixed(2)+'px)';
+  drawerTheme(drawerP);
   /* 背景与一级控制中心一样随进度轻微收缩 */
   const h=$('#home');
   if(h)h.style.transform=drawerP>0?('scale('+(1-0.02*drawerP).toFixed(4)+')'):'';
@@ -7293,6 +7094,7 @@ function drawerBeginDrag(){
   drawerP=0;
   d.style.opacity='0';
   d.style.transform='translateY(90px)';
+  drawerTheme(0);
   return true;
 }
 function drawerDragMove(y){
@@ -7312,6 +7114,7 @@ function drawerFinishDrag(open){
   if(scr)scr.classList.remove('drawer-dragging');
   d.style.opacity='';
   d.style.transform='';
+  drawerTheme(open?1:0);
   const h=$('#home'); if(h)h.style.transform='';
   if(open){
     drawerP=1;
@@ -7362,6 +7165,7 @@ function cancelDrawerDrag(){
   if(scr)scr.classList.remove('drawer-dragging');
   const d=$('#drawer'); if(!d)return;
   drawerP=0;
+  drawerTheme(0);
   d.classList.remove('on','anim','out');
   d.style.opacity='';
   d.style.transform='';
@@ -7377,6 +7181,7 @@ function closeDrawer(){
   if(scr)scr.classList.remove('drawer-dragging');
   if(drawerCloseTimer){clearTimeout(drawerCloseTimer);drawerCloseTimer=null;}
   drawerP=0;
+  drawerTheme(0);
   d.style.opacity='';
   d.style.transform='';
   d.classList.remove('anim');
@@ -7406,6 +7211,7 @@ function openDrawer(){
   d.classList.remove('anim','out');
   d.style.opacity='';
   d.style.transform='';
+  drawerTheme(1);
   const h=$('#home'); if(h)h.style.transform='';
   drawerP=1;
 }
@@ -11831,6 +11637,60 @@ const ACCENTS=[
   ['Amber','#F29900','#FDE7C7'],['Coral red','#D93025','#FAD2CF'],['Forest green','#188038','#CEEAD6'],
   ['Indigo','#3949AB','#DDE1FF'],['Rose','#C2185B','#FBD3E4']
 ];
+const WP_BG_CACHE=Object.create(null);
+function wpParseColor(s){
+  s=String(s||'').trim();
+  if(s.charAt(0)==='#'){
+    let h=s.slice(1);
+    if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');
+    if(h.length>=6)return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+  }
+  const m=s.match(/rgba?\(([^)]+)\)/);
+  if(m){const p=m[1].split(',').map(Number);if(p.length>=3)return [p[0],p[1],p[2]];}
+  return null;
+}
+function wpSetBg(c){
+  WP_BG_RGB=c;
+  try{document.documentElement.style.setProperty('--wp-bg','rgb('+c[0]+','+c[1]+','+c[2]+')');}catch(e){}
+  try{const d=document.getElementById('drawer');if(d&&d.classList.contains('on'))drawerTheme(drawerP);}catch(e){}
+}
+function updateWallpaperColor(){
+  try{
+    const w=document.querySelector('#home .wallpaper')||document.querySelector('.wallpaper');
+    if(!w)return;
+    const bg=getComputedStyle(w).backgroundImage||'';
+    if(bg.indexOf('gradient')>=0){
+      const cols=bg.match(/#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)/g)||[];
+      const c=cols.map(wpParseColor).filter(Boolean)[0];
+      if(c)wpSetBg(c);
+      return;
+    }
+    const m=bg.match(/url\(["']?(.*?)["']?\)/);
+    if(!m)return;
+    const url=m[1];
+    if(WP_BG_CACHE[url]){wpSetBg(WP_BG_CACHE[url]);return;}
+    const img=new Image();
+    img.onload=function(){
+      try{
+        const cv=document.createElement('canvas');cv.width=18;cv.height=32;
+        const ctx=cv.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(img,0,0,18,32);
+        const d=ctx.getImageData(0,0,18,32).data;
+        let r=0,g=0,b=0,n=0;
+        for(let y=0;y<12;y++){
+          for(let x=0;x<18;x++){
+            const i=(y*18+x)*4;
+            if(d[i+3]<40)continue;
+            r+=d[i];g+=d[i+1];b+=d[i+2];n++;
+          }
+        }
+        if(n){const c=[Math.round(r/n),Math.round(g/n),Math.round(b/n)];WP_BG_CACHE[url]=c;wpSetBg(c);}
+      }catch(e){}
+    };
+    img.src=url;
+  }catch(e){}
+}
+setTimeout(updateWallpaperColor,0);
 function wallpaperApply(bg,cls){
   try{
     document.querySelectorAll('#home .wallpaper,.wallpaper').forEach(function(w){
@@ -11839,6 +11699,7 @@ function wallpaperApply(bg,cls){
       if(cls)w.className='wallpaper '+cls;
     });
     try{localStorage.setItem('wp_bg',bg||'');}catch(e){}
+    try{updateWallpaperColor();}catch(e){}
   }catch(e){}
 }
 function accentApply(main,soft){
@@ -12192,6 +12053,7 @@ function wpEnsureAppGrid(){
         wl.style.backgroundImage='';
       });
       try{localStorage.setItem('wp_id',id);}catch(e){}
+      try{updateWallpaperColor();}catch(e){}
       try{toast('Applied');}catch(e){}
       try{setBarSafe();wpFillThumbs();}catch(e){}
       setTimeout(function(){try{setBarSafe();wpEnsureBack();}catch(e){}},250);
@@ -12291,6 +12153,7 @@ function wpRestore(){
     document.querySelectorAll('#home .wallpaper,.wallpaper').forEach(function(wl){
       wl.className='wallpaper wp-'+id;wl.style.backgroundImage='';
     });
+    try{updateWallpaperColor();}catch(e){}
   }catch(e){}
 }
 try{ wpRestore(); }catch(e){}
@@ -12700,6 +12563,7 @@ function wpPinGrid(){
         const w=WPS[idx]; if(!w)return;
         document.querySelectorAll('#home .wallpaper,.wallpaper').forEach(function(wl){ wl.className='wallpaper wp-'+w.id; wl.style.backgroundImage=''; });
         try{localStorage.setItem('wp_id',w.id);}catch(e){}
+        try{updateWallpaperColor();}catch(e){}
         try{toast('Applied');}catch(e){}
         [...pin.querySelectorAll('.wp-card')].forEach(function(c,i){c.classList.toggle('on',i===idx);});
       });
@@ -17177,8 +17041,8 @@ function renderSettings(){
 }
 /* 生成参考图中的二级页面（网络/设备/电池/位置/Google/模式/账号/密码/家长/安全/帮助/存储/数字健康/搜索） */
 function renderSetA17(){
-  var ga=(typeof googleAccount==='function')?googleAccount():{n:'Momo Chen',m:'momo.chen@gmail.com',c:'#1A73E8'};
-  if(!ga)ga={n:'Momo Chen',m:'momo.chen@gmail.com',c:'#1A73E8'};
+  var ga=(typeof googleAccount==='function')?googleAccount():{n:'Luowei Zhang',m:'luoweizhang0614@gmail.com',c:'#1A73E8'};
+  if(!ga)ga={n:'Luowei Zhang',m:'luoweizhang0614@gmail.com',c:'#1A73E8'};
   /* 搜索页 */
   $('#setSearchPage').innerHTML='<header class="appbar a17-top a17-searchhead"><button class="iconbtn" data-act="set-back"><i data-ic="back"></i></button><input id="setSearch" placeholder="Search settings" autocomplete="off" spellcheck="false"></header>'+
     '<div class="appbody a17body a17-searchbody"><div class="a17-empty" id="a17SearchEmpty"><div class="blob">'+mi(M.search)+'</div><p>No recent search results</p></div><div id="a17SearchResults" class="a17-searchresults"></div></div>';
@@ -17225,7 +17089,7 @@ function renderSetA17(){
   /* Google 服务 */
   $('#setGoogle').innerHTML=a17Top('Google services','<button class="iconbtn" data-act="toast" data-msg="More options">'+mi(M.more)+'</button>')+'<div class="appbody a17body">'+
     '<button class="a17-acctrow" data-act="acct-open"><span class="a17-avatar" style="background:'+(ga.c||'#1A73E8')+'">'+escHtml(String(ga.n||'M').slice(0,1))+'</span>'+
-    '<span class="s-main"><span class="a17-acctname">'+escHtml(ga.n||'Momo Chen')+'</span><span class="a17-acctmail">'+escHtml(ga.m||'momo.chen@gmail.com')+'</span></span>'+
+    '<span class="s-main"><span class="a17-acctname">'+escHtml(ga.n||'Luowei Zhang')+'</span><span class="a17-acctmail">'+escHtml(ga.m||'luoweizhang0614@gmail.com')+'</span></span>'+
     '<span class="chev">'+mi(M.chev)+'</span></button>'+
     '<div class="a17-tabs"><button class="a17-tab on" data-act="gs-tab" data-tab="rec">Recommended</button><button class="a17-tab" data-act="gs-tab" data-tab="all">All services</button></div>'+
     '<div class="gs-pane on" data-pane="rec"><div class="a17-grid">'+
@@ -17253,7 +17117,7 @@ function renderSetA17(){
   /* 账号和备份 */
   $('#setAccountsBackup').innerHTML=a17Top('Accounts & backup')+'<div class="appbody a17body">'+
     '<div class="section-label">Accounts</div>'+
-    a17Card(a17Row({t:'Manage accounts',ic:'account_circle',act:'toast',msg:'Manage accounts'}))+
+    a17Card(a17Row({t:'Manage accounts',ic:'account_circle',act:'acct-open'}))+
     '<div class="section-label">Back up or copy data</div>'+
     a17Card(a17Row({t:'Google Backup',s:'Back up your data to your Google Account',ic:'cloud',act:'toast',msg:'Google Backup'})+
            a17Row({t:'Android Switch',s:'Import data from another device',ic:'sync_alt',act:'toast',msg:'Android Switch'}))+'</div>';
@@ -17879,7 +17743,7 @@ function renderVoice(){
   $('#gvMessages').innerHTML=VOICE_SMS.map(m=>`<button class="gv-row" data-act="voice-sms" data-n="${escHtml(m.n)}"><span class="avatar" style="background:${m.c}">${escHtml(m.n[0])}</span><div class="gv-row-main"><div class="gv-row-title">${escHtml(m.n)}</div><div class="gv-row-sub">${escHtml(m.t)}</div></div><div class="gv-row-right"><span class="gv-time">${escHtml(m.time)}</span><span class="gv-unread"></span></div></button>`).join('');
   $('#gvVoicemail').innerHTML=VOICE_VMS.map((v,i)=>`<div class="gv-vm" data-act="voice-vm-detail" data-i="${i}"><span class="avatar" style="background:${v.c}">${v.n[0]}</span><div class="gv-vm-main"><div class="gv-vm-title">${v.n}</div><div class="gv-vm-sub">${v.t} · Duration ${v.d}</div><div class="gv-vm-trans">${v.trans}</div></div><button class="gv-play" data-act="voice-vm">${mi(M.play)}</button></div>`).join('');
   const sets=[['phone','Call history','Manage call history and blocking'],['chat','Messages','Texts, notifications, and read receipts'],['vm','Voicemail','Transcription, greetings, and notifications'],['notif','Notifications','Alerts and ringtones'],['settings','Accessibility','Captions and accessibility services'],['info','About Voice','Version 2026.17.1']];
-  $('#gvSettings').innerHTML=`<div class="gv-acct"><span class="avatar" style="background:#1A73E8">M</span><div class="gv-row-main"><div class="gv-row-title">Momo Lin</div><div class="gv-row-sub">momo.lin@gmail.com</div></div><button class="gv-ic" data-act="toast" data-msg="Manage Google Account"><i data-ic="chev"></i></button></div><div class="gv-set-label">Settings</div>${sets.map(s=>`<button class="gv-row" data-act="toast" data-msg="${s[1]}"><span class="gv-set-ic">${mi(M[s[0]])}</span><div class="gv-row-main"><div class="gv-row-title">${s[1]}</div><div class="gv-row-sub">${s[2]}</div></div><span class="gv-chev">${mi(M.chev)}</span></button>`).join('')}`;
+  $('#gvSettings').innerHTML=`<div class="gv-acct"><span class="avatar" style="background:#1A73E8">L</span><div class="gv-row-main"><div class="gv-row-title">Luowei Zhang</div><div class="gv-row-sub">luoweizhang0614@gmail.com</div></div><button class="gv-ic" data-act="toast" data-msg="Manage Google Account"><i data-ic="chev"></i></button></div><div class="gv-set-label">Settings</div>${sets.map(s=>`<button class="gv-row" data-act="toast" data-msg="${s[1]}"><span class="gv-set-ic">${mi(M[s[0]])}</span><div class="gv-row-main"><div class="gv-row-title">${s[1]}</div><div class="gv-row-sub">${s[2]}</div></div><span class="gv-chev">${mi(M.chev)}</span></button>`).join('')}`;
 }
 
 /* ============ Fitbit ============ */
@@ -18117,7 +17981,7 @@ function subPages(id,page){
     return {title:'Settings',body:
       XL('Notifications and account')+
       row('notif','Notifications','4 notification channels · Allowed','sub-open',' data-sub="notif"')+
-      row('person','Account & sync','Momo Lin · momo@pixel.com','sub-open',' data-sub="sync"')+
+      row('person','Account & sync','Luowei Zhang · luoweizhang0614@gmail.com','sub-open',' data-sub="sync"')+
       XL('General')+
       row('apps','Open by default','Open with '+a.name+' by default','sub-open',' data-sub="defaults"')+
       sw('dark','Dark theme','Follow system dark appearance',document.documentElement.classList.contains('dark'))+
@@ -18195,7 +18059,7 @@ function subPages(id,page){
   if(page==='sync'){
     return {title:'Accounts & sync',body:
       XL('Account')+
-      '<div class="set-row"><span class="avatar small gavatar">M</span><span class="s-main"><span class="s-title">Momo Lin</span><span class="s-sub">momo@pixel.com · Synced</span></span><span class="chev">'+mi(M.chev)+'</span></div>'+
+      '<div class="set-row"><span class="avatar small gavatar">L</span><span class="s-main"><span class="s-title">Luowei Zhang</span><span class="s-sub">luoweizhang0614@gmail.com · Synced</span></span><span class="chev">'+mi(M.chev)+'</span></div>'+
       XL('Sync')+
       sw('calendar','Calendar','Sync schedules and reminders',true)+
       sw('contacts','Contacts','Sync contacts',true)+
@@ -18214,7 +18078,7 @@ function subPages(id,page){
       row('phone','Phone links','Default app for tel: links','toast',' data-msg="Set as default"')+
       XL('Defaults')+
       '<div class="st-row"><span>Default start page</span><b>Home</b></div>'+
-      '<div class="st-row"><span>Default account</span><b>Momo Lin</b></div>'+
+      '<div class="st-row"><span>Default account</span><b>Luowei Zhang</b></div>'+
       '<div class="act-row"><button class="pillbtn" data-act="toast" data-msg="Defaults cleared">Clear defaults</button></div>'};
   }
   if(page==='battery'){
@@ -18368,6 +18232,8 @@ function calRenderView(){
   host.innerHTML='';
 }
 function openSubPage(id,page,prebuilt){
+  /* 设置使用新版 .set-sub 页面；旧版通用二级页不再挂到设置上 */
+  if(id==='settings')return;
   const host=$('#app-'+id);
   if(!host)return;
   let sub=host.querySelector('.appsub');
@@ -18537,6 +18403,7 @@ function applyStyle(seed,wp){
     localStorage.setItem('a16_seed',seed||document.documentElement.dataset.seed||'blue');
     localStorage.setItem('a16_wp',wp||($('.wallpaper').className.match(/wp-(\w+)/)||[])[1]||'nebula');
   }catch(e){}
+  try{updateWallpaperColor();}catch(e){}
   renderStyleSub();
 }
 function openAppMenu(id){
@@ -18800,7 +18667,7 @@ function driveRenderRecent(){
 }
 /* ===== Google 账户：头像/姓名/邮箱/切换账号/管理账号/同步/存储/安全/隐私/付款与订阅 ===== */
 const GOOGLE_ACCOUNTS=[
-  {id:'main',n:'Momo Chen',m:'momo.chen@gmail.com',c:'#1A73E8',cur:true},
+  {id:'main',n:'Luowei Zhang',m:'luoweizhang0614@gmail.com',c:'#1A73E8',cur:true},
   {id:'work',n:'Momo (Work)',m:'m.chen@example.com',c:'#188038',cur:false},
   {id:'study',n:'Momo Study',m:'momostudy@gmail.com',c:'#E8710A',cur:false}
 ];
@@ -18840,169 +18707,16 @@ function acctEnsureAppAvatars(){
     });
   }catch(e){}
 }
-function acctCenterEnsure(){
-  let el=document.getElementById('acctCenter');
-  if(el)return el;
-  el=document.createElement('div');
-  el.id='acctCenter';el.className='acct-center';
-  el.innerHTML='<div class="ac-hero"><button class="ac-back" data-acct="close">'+mi(M.back)+'</button>'+    '<div class="ac-title">'+'Google Account'+'</div><button class="ac-more" data-acct="manage">'+mi(M.more)+'</button></div>'+    '<div class="ac-body" id="acctCenterBody"></div>';
-  document.querySelector('#screen').appendChild(el);
-  el.addEventListener('click',function(ev){
-    const b=ev.target.closest&&ev.target.closest('[data-acct]');
-    if(!b)return;
-    ev.stopPropagation();
-    const a=b.dataset.acct;
-    if(a==='close'){
-      if(acctPanelLevel&&acctPanelLevel!=='root')acctRenderPanel('root');
-      else acctCenterClose();
-    }
-    else if(a==='manage')acctRenderPanel('manage');
-    else if(a==='switch')acctSwitchSheet();
-    else if(a==='sync')acctSyncNow();
-    else if(a==='panel')acctRenderPanel(b.dataset.p);
-    else if(a==='back')acctRenderPanel('root');
-  });
-  return el;
-}
-/* ===== 应用内账户页（不跳应用） ===== */
-function acctInAppEnsure(){
-  const appEl=document.getElementById('app-'+(app||'settings'));
-  if(!appEl)return null;
-  let p=document.getElementById('acctInApp');
-  if(p&&p.parentElement===appEl)return p;
-  if(p)p.remove();
-  p=document.createElement('section');
-  p.className='sub';p.id='acctInApp';
-  p.innerHTML='<header class="appbar"><button class="iconbtn" data-acct="close">'+mi(M.back)+'</button>'+    '<h2 class="title">'+'Google Account'+'</h2>'+    '<button class="iconbtn" data-acct="switch">'+mi(M.person)+'</button></header>'+    '<div class="appbody" id="acctInAppBody"></div>';
-  appEl.appendChild(p);
-  p.addEventListener('click',function(ev){
-    const b=ev.target.closest&&ev.target.closest('[data-acct]');
-    if(!b)return;
-    ev.stopPropagation();
-    const a=b.dataset.acct;
-    if(a==='close'){
-      /* 顶部返回键：不在根层就先回到根层，在根层才关闭账户页（避免出现第二条返回栏） */
-      if(acctPanelLevel&&acctPanelLevel!=='root')acctRenderPanel('root');
-      else acctInAppClose();
-    }
-    else if(a==='switch')acctSwitchSheet();
-    else if(a==='sync')acctSyncNow();
-    else if(a==='panel')acctRenderPanel(b.dataset.p);
-    else if(a==='back')acctRenderPanel('root');
-  });
-  return p;
-}
-function acctInAppOpen(){
-  /* 隐藏宿主应用自带的应用栏，避免出现两层返回栏 */
-  const p=acctInAppEnsure();
-  if(!p)return false;
-  acctRenderPanel('root');
-  p.classList.add('on');
+function openSettingsGooglePage(){
   try{
-    const host=p.parentElement;
-    if(host){
-      host.classList.add('acct-open');
-      host.querySelectorAll('.appbar,.chrome-bar').forEach(function(b){
-        if(b.closest('#acctInApp'))return;
-        b.setAttribute('data-acct-hid','1');
-        b.style.display='none';
-      });
-    }
-  }catch(e){}
-  return true;
-}
-function acctInAppClose(){
-  try{
-    const p0=document.getElementById('acctInApp');
-    if(p0&&p0.parentElement){
-      const host=p0.parentElement;
-      host.classList.remove('acct-open');
-      host.querySelectorAll('[data-acct-hid]').forEach(function(b){ b.style.display=''; b.removeAttribute('data-acct-hid'); });
-    }
-  }catch(e){}
-  const p=document.getElementById('acctInApp');
-  if(p)p.classList.remove('on');
-}
-function acctCenterOpen(){
-  /* 需求：账户管理嵌在**当前应用内**，不跳转其它应用 */
-  try{ if(acctInAppOpen())return; }catch(e){}
-  try{ acctCenterFallback(); }catch(e){}
-}
-function acctCenterFallback(){
-  const el=acctCenterEnsure();
-  try{el.style.zIndex='80';el.style.background='#1b1b1f';el.style.opacity='1';el.setAttribute('role','dialog');}catch(e){}
-  el.classList.add('on');
-  acctRenderPanel('root');
-}
-function acctCenterBg(hide){
-  try{
-    document.querySelectorAll('#home .wallpaper,#screen>.wallpaper,.wallpaper').forEach(function(w){
-      w.style.visibility=hide?'hidden':'';
-    });
+    if(app!=='settings'||curScreen!=='app')openApp('settings');
+    if(!document.querySelector('#setGoogle .a17-acctrow')&&typeof renderSetA17==='function')renderSetA17();
+    openSetSub('setGoogle');
+    const body=document.querySelector('#setGoogle .appbody');
+    if(body)body.scrollTop=0;
   }catch(e){}
 }
-function acctCenterClose(){
-  try{ const sub=document.getElementById('setAccount'); if(sub&&sub.classList.contains('on')){ if(typeof closeSetSub==='function')closeSetSub(); } }catch(e){}
-  const el=document.getElementById('acctCenter');if(el)el.classList.remove('on');
-}
-let acctPanelLevel='root';
-function acctRenderPanel(which){
-  acctPanelLevel=which||'root';
-  const host=document.getElementById('acctInAppBody')||document.getElementById('acctCenterBody');
-  if(!host)return;
-  const a=googleAccount();
-  const rows=[];
-  const row=function(ic,title,sub,act,extra){return '<button class="ac-row" data-acct="'+(act||'panel')+'"'+(extra||'')+'><span class="ac-ic">'+mi(M[ic]||M.person)+'</span><span class="ac-main"><span class="ac-t">'+escHtml(title)+'</span>'+(sub?'<span class="ac-s">'+escHtml(sub)+'</span>':'')+'</span><span class="ac-chev">'+mi(M.chev)+'</span></button>';};
-  if(which==='root'){
-    rows.push('<div class="ac-profile"><span class="ac-av" style="background:'+a.c+'">'+escHtml(a.n.slice(0,1))+'</span>'+      '<div class="ac-pmain"><div class="ac-pn">'+escHtml(a.n)+'</div><div class="ac-pm">'+escHtml(a.m)+'</div>'+      '<button class="ac-manage" data-acct="manage">'+escHtml('Manage your Google Account')+'</button></div></div>');
-    rows.push('<div class="ac-sec">'+escHtml('Account')+'</div>');
-    rows.push(row('person','Personal info','Name, avatar, birthday','panel',' data-p="personal"'));
-    rows.push(row('refresh','Sync','Last sync'+' · '+'Just now','sync'));
-    rows.push(row('description','Storage','Used'+' 97.3 GB / 256 GB','panel',' data-p="storage"'));
-    rows.push(row('lock','Security','2-Step Verification is on','panel',' data-p="security"'));
-    rows.push(row('person','Privacy & personalization','Ad personalization is off','panel',' data-p="privacy"'));
-    rows.push(row('wallet','Payments & subscriptions','Visa •••• 4242','panel',' data-p="pay"'));
-    rows.push('<div class="ac-sec">'+escHtml('Other')+'</div>');
-    rows.push('<button class="ac-row" data-acct="switch"><span class="ac-ic">'+mi(M.person)+'</span><span class="ac-main"><span class="ac-t">'+escHtml('Switch account')+'</span><span class="ac-s">'+escHtml('Add another account')+'</span></span><span class="ac-chev">'+mi(M.chev)+'</span></button>');
-    rows.push('<button class="ac-row danger" data-acct="close"><span class="ac-ic">'+mi(M.close)+'</span><span class="ac-main"><span class="ac-t">'+escHtml('Remove account from this device')+'</span></span></button>');
-  }else{
-    if(which==='personal'){
-      rows.push('<div class="ac-sec">'+escHtml('Personal info')+'</div>');
-      rows.push(row('person','Name',a.n,'',''));
-      rows.push(row('mail','Email',a.m,'',''));
-      rows.push(row('phone','Phone','138 0013 8000','',''));
-      rows.push(row('calendar','Birthday','June 12, 1998','',''));
-    }else if(which==='storage'){
-      rows.push('<div class="ac-sec">'+escHtml('Storage')+'</div>');
-      rows.push('<div class="ac-store"><div class="ac-bar"><i style="width:38%"></i></div>'+        '<div class="ac-st">'+escHtml('Used')+' 97.3 GB / 256 GB</div>'+        '<div class="ac-legend"><span><i style="background:#1A73E8"></i>Drive 42 GB</span><span><i style="background:#E8710A"></i>Photos 33 GB</span><span><i style="background:#188038"></i>Gmail 22 GB</span></div></div>');
-      rows.push(row('image','Photos backed up','33 GB','',''));
-      rows.push(row('description','Cleanup suggestions','4.2 GB can be freed','',''));
-    }else if(which==='security'){
-      rows.push('<div class="ac-sec">'+escHtml('Security')+'</div>');
-      rows.push(row('lock','2-Step Verification','On','',''));
-      rows.push(row('phone','Your devices','3 devices','',''));
-      rows.push(row('refresh','Recent security activity','Today 09:12','',''));
-    }else if(which==='privacy'){
-      rows.push('<div class="ac-sec">'+escHtml('Privacy & personalization')+'</div>');
-      rows.push(row('search','Web & App Activity','Paused','',''));
-      rows.push(row('location','Location History','Off','',''));
-      rows.push(row('person','Ad personalization','Off','',''));
-    }else if(which==='pay'){
-      rows.push('<div class="ac-sec">'+escHtml('Payments & subscriptions')+'</div>');
-      rows.push(row('wallet','Payment methods','Visa •••• 4242','',''));
-      rows.push(row('music','Subscriptions','YouTube Premium · ¥25/'+'month','',''));
-      rows.push(row('description','Purchase history','3 '+'transactions','',''));
-    }else{
-      rows.push('<div class="ac-sec">'+escHtml('Manage your Google Account')+'</div>');
-      rows.push(row('person','Personal info','','',''));
-      rows.push(row('description','Data & privacy','','',''));
-      rows.push(row('lock','Security','','',''));
-      rows.push(row('person','People & sharing','','',''));
-    }
-  }
-  host.innerHTML=rows.join('');
-}
-/* 全局委托：任意应用头部的头像/账户按钮都可点击进入账户中心 */
+/* 全局委托：任意应用头部的头像/账户按钮都打开设置里的 Google 页 */
 document.addEventListener('click',function(ev){
   const el=ev.target.closest&&ev.target.closest(
     '#screen [data-acct-open],#screen [data-act="g-account"],#screen .g-avatar,#screen .acct-entry-av,'+
@@ -19020,7 +18734,7 @@ document.addEventListener('click',function(ev){
   if(el.tagName==='BUTTON'&&el.dataset.act&&el.dataset.act!=='g-account')return;
   if(!el)return;
   ev.preventDefault();ev.stopPropagation();
-  acctCenterOpen();
+  openSettingsGooglePage();
 },true);
 function acctEnsure(){
   const app=document.querySelector('#app-settings');
@@ -19044,7 +18758,7 @@ function acctEnsure(){
     const body=app.querySelector('.appbody')||app;
     const card=document.createElement('button');
     card.className='set-row acct-entry';card.dataset.act='acct-open';
-    card.innerHTML='<span class="acct-av small" id="acctEntryAv" style="background:#1A73E8">M</span><span class="s-main"><span class="s-title" id="acctEntryName">Momo Chen</span><span class="s-sub" id="acctEntryMail">momo.chen@gmail.com</span></span>';
+    card.innerHTML='<span class="acct-av small" id="acctEntryAv" style="background:#1A73E8">L</span><span class="s-main"><span class="s-title" id="acctEntryName">Luowei Zhang</span><span class="s-sub" id="acctEntryMail">luoweizhang0614@gmail.com</span></span>';
     /* 需求：搜索框在 Google 账户上方 → 账户入口插到搜索框之后 */
     let anchor=null;
     try{ anchor=body.querySelector('.list-search,#setSearchRow,.search-row'); }catch(e){}
@@ -19765,6 +19479,7 @@ function rowSubPage(id,i){
   return detailPageFromEl(id,el);
 }
 function openElDetail(id,el){
+  if(id==='settings')return;
   if(!(subStack[id]||[]).length)subStack[id]=['setbase'];
   openSubPage(id,'l3-'+(++l3Seq),detailPageFromEl(id,el));
 }
@@ -19772,6 +19487,7 @@ function wireRowSubs(){
   $$('#apps .app').forEach(sec=>{
     const id=(sec.id||'').replace('app-','');
     if(!id)return;
+    if(id==='settings')return;
     const rows=sec.querySelectorAll('.appbody [data-act="toast"]:not(.switch), .appbody [data-row], .gv-body [data-act="toast"]:not(.switch), .gv-body [data-row], .store-row:not([data-act]), .result-card:not([data-act]), .discover-card:not([data-act])');
     [...rows].forEach((el,i)=>{
       el.dataset.act='sub-open';
@@ -19995,9 +19711,11 @@ function init(){
       const sec=el.closest('.app');
       const id=sec?(sec.id||'').replace('app-',''):null;
       if(sec&&id&&el.closest('.appsub .appbody,.set-sub .appbody')){
+        if(id==='settings')return;
         if((subStack[id]||[]).length<=1){openElDetail(id,el);return;}
       }
       if(sec&&id&&el.closest('.appbody,.gv-body')&&!el.closest('.sub')){
+        if(id==='settings')return;
         const rows=[...sec.querySelectorAll('.appbody [data-act="toast"]:not(.switch), .appbody [data-row], .gv-body [data-act="toast"]:not(.switch), .gv-body [data-row], .store-row:not([data-act]), .result-card:not([data-act]), .discover-card:not([data-act])')];
         const idx=rows.indexOf(el);
         if(idx>=0){
@@ -20104,8 +19822,9 @@ function init(){
         const sec=el.closest('.app');
         const id=sec?(sec.id||'').replace('app-',''):null;
         if(sec&&id&&el.closest('.appsub .appbody,.set-sub .appbody')&&!el.classList.contains('switch')&&!el.classList.contains('iconbtn')){
-          if((subStack[id]||[]).length<=1){openElDetail(id,el);break;}
+          if(id!=='settings'&&(subStack[id]||[]).length<=1){openElDetail(id,el);break;}
         }
+        if(id==='settings'){toast(el.dataset.msg||'Feature');break;}
         if(sec&&id&&el.closest('.appbody,.gv-body')&&!el.closest('.sub')&&!el.classList.contains('switch')&&!el.classList.contains('iconbtn')){
           const rows=[...sec.querySelectorAll('.appbody [data-act="toast"]:not(.switch), .appbody [data-row], .gv-body [data-act="toast"]:not(.switch), .gv-body [data-row], .store-row:not([data-act]), .result-card:not([data-act]), .discover-card:not([data-act])')];
           const idx=rows.indexOf(el);
@@ -21381,7 +21100,7 @@ function init(){
       case 'store-sheet-close':{const g=document.getElementById('storeSheet');if(g)g.classList.remove('on');break;}
       case 'contact-open':openContact(el.dataset.name);break;
       case 'contact-back':closeContact();break;
-      case 'acct-open':{ if(!acctInAppOpen()){ try{acctOpen();}catch(e){} } break; }
+      case 'acct-open':{ openSettingsGooglePage(); break; }
       case 'acct-switch':acctSwitchSheet();break;
       case 'acct-pick':acctPick(el.dataset.id);break;
       case 'acct-sheet-close':{const s=document.getElementById('acctSheet');if(s)s.classList.remove('on');break;}
@@ -21393,7 +21112,7 @@ function init(){
       case 'acct-privacy':acctPanel('privacy');break;
       case 'acct-pay':acctPanel('pay');break;
       case 'acct-data':acctPanel('data');break;
-      case 'acct-back':acctOpen();break;
+      case 'acct-back':openSettingsGooglePage();break;
       case 'acct-toggle':toast('Settings updated');break;
       case 'acct-clean':toast('Cleaned');break;
       case 'perm-toggle':{
@@ -21520,12 +21239,8 @@ function init(){
       }
       case 'qs-account':{
         closeShade();
-        setTimeout(function(){
-          try{ openApp('settings'); }catch(e){}
-          setTimeout(function(){
-            try{ if(!acctInAppOpen())acctOpen(); }catch(e){}
-          },420);
-        },240);
+        /* 账户入口统一到设置里的 Google 页，旧 Google Account 页已移除 */
+        setTimeout(function(){ openSettingsGooglePage(); },240);
         break;
       }
       case 'qs-open-display':{
@@ -21711,6 +21426,7 @@ function init(){
         toast('Material You theme colors updated');
         break;
       case 'sub-open':
+        if((el.dataset.app||app)==='settings')break;
         if(el.dataset.sub&&el.dataset.sub.indexOf('row-')===0&&el.closest('.appsub')){
           openElDetail(el.dataset.app||app,el);break;
         }
