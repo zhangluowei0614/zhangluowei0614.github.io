@@ -3247,7 +3247,8 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
 .qe-remove{position:absolute;right:18px;top:16px;height:36px;padding:0 18px;border-radius:18px;background:#4E5F8E;color:#fff;font-size:13px;font-weight:500}
 .qe-title{font-size:25px;line-height:30px;font-weight:500;color:#14171D;margin-top:8px}
 .qe-sub{font-size:13px;color:rgba(30,34,44,.62);margin-top:4px}
-.qe-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 96px}
+.qe-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 96px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#qsEdit{touch-action:pan-y}
 .qe-card{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.6);border-radius:26px;padding:10px 8px 6px;margin-bottom:12px}
 .qe-sec{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500;color:#1B1F28;padding:10px 12px 8px}
 .qe-sec svg{width:20px;height:20px;fill:currentColor;opacity:.85}
@@ -6500,9 +6501,11 @@ function setScreen(s){
   /* 离开控制中心场景时清理残留覆盖（壁纸 / #apps 层级 / 背景 transform）。
      进入应用（s==='app'）时保留覆盖，转场结束后由 ccClearOverrides 收尾。 */
   if(s!=='app')ccClearOverrides();
-  /* 遗留的拖拽与点击屏蔽状态会吞掉下一次点击：切屏时一律丢弃 */
+  /* 遗留的拖拽与点击屏蔽状态会吞掉下一次点击：除抽屉落位外，切屏时一律丢弃 */
   if(s!=='app'){
-    shadeDrag=null;ccClickBlock=null;
+    shadeDrag=null;
+    /* 切到抽屉时保留本帧刚设置的点击屏蔽（上滑唤出的同步 click 可能在 setScreen 后才派发） */
+    if(s!=='drawer')ccClickBlock=null;
     const scr0=document.getElementById('screen');
     if(scr0)scr0.classList.remove('cc-dragging');
   }
@@ -7260,14 +7263,130 @@ const sW=p.s, sH=(p.sh||p.s);
   $('#screen').classList.remove('app-closing');
   setScreen(backTo);
 }
+/* ===== 应用抽屉实时跟手唤出（与控制中心同一套进度逻辑，不再播放固定 CSS 关键帧） ===== */
+let drawerP=0, drawerDrag=null, drawerAnim=null, drawerCloseTimer=null;
+function cancelDrawerSettle(){
+  if(drawerAnim&&drawerAnim.raf)cancelAnimationFrame(drawerAnim.raf);
+  drawerAnim=null;
+}
+function drawerApply(p){
+  const d=$('#drawer'); if(!d)return;
+  drawerP=clamp01(p);
+  if(!d.classList.contains('on'))d.classList.add('on');
+  d.classList.remove('anim','out');
+  d.style.opacity=String(drawerP);
+  d.style.transform='translateY('+((1-drawerP)*90).toFixed(2)+'px)';
+  /* 背景与一级控制中心一样随进度轻微收缩 */
+  const h=$('#home');
+  if(h)h.style.transform=drawerP>0?('scale('+(1-0.02*drawerP).toFixed(4)+')'):'';
+}
+function drawerBeginDrag(){
+  if(curScreen!=='home')return false;
+  cancelDrawerSettle();
+  ccClickBlock=null;
+  if(typeof deskIconsTick==='function')setTimeout(function(){try{deskIconsTick(true);}catch(e){}},0);
+  if(drawerCloseTimer){clearTimeout(drawerCloseTimer);drawerCloseTimer=null;}
+  renderDrawer($('#drawerSearch').value);
+  const d=$('#drawer'); if(!d)return false;
+  d.classList.remove('anim','out');
+  d.classList.add('on');
+  drawerP=0;
+  d.style.opacity='0';
+  d.style.transform='translateY(90px)';
+  return true;
+}
+function drawerDragMove(y){
+  if(!drawerDrag)return;
+  const now=performance.now();
+  const dt=Math.max(1,now-drawerDrag.lastT);
+  drawerDrag.vy=(y-drawerDrag.lastY)/dt;
+  drawerDrag.lastY=y;drawerDrag.lastT=now;
+  const rect=$('#screen').getBoundingClientRect();
+  const travel=Math.max(180,rect.height*0.34);
+  drawerApply(clamp01(-(y-drawerDrag.y0)/travel));
+}
+function drawerFinishDrag(open){
+  const d=$('#drawer'); if(!d)return;
+  drawerDrag=null;
+  const scr=document.getElementById('screen');
+  if(scr)scr.classList.remove('drawer-dragging');
+  d.style.opacity='';
+  d.style.transform='';
+  const h=$('#home'); if(h)h.style.transform='';
+  if(open){
+    drawerP=1;
+    if(curScreen==='home'||curScreen==='drawer')setScreen('drawer');
+  }else{
+    drawerP=0;
+    d.classList.remove('on','anim','out');
+  }
+}
+function drawerSettle(target){
+  cancelDrawerSettle();
+  const start=drawerP;
+  const dist=Math.abs(target-start);
+  if(dist<0.002){drawerFinishDrag(target>=0.5);return;}
+  const dur=120+150*dist;
+  const t0=performance.now();
+  const obj={raf:0};
+  drawerAnim=obj;
+  const step=function(now){
+    if(drawerAnim!==obj)return;
+    const k=Math.min(1,(now-t0)/dur);
+    drawerApply(start+(target-start)*easeOutCubic(k));
+    if(k<1){obj.raf=requestAnimationFrame(step);}
+    else{drawerAnim=null;drawerApply(target);drawerFinishDrag(target>=0.5);}
+  };
+  obj.raf=requestAnimationFrame(step);
+}
+function drawerDragEnd(y){
+  if(!drawerDrag)return false;
+  const d=drawerDrag;
+  drawerDrag=null;
+  if(d.target){
+    ccClickBlock=d.target;   /* 松手后的 click 可能先于落位动画派发 */
+    setTimeout(function(){ if(ccClickBlock===d.target)ccClickBlock=null; },150);
+  }
+  const scr=document.getElementById('screen');
+  if(scr)scr.classList.remove('drawer-dragging');
+  const fast=Math.abs(d.vy)>0.5;
+  const open=fast?d.vy<0:drawerP>=0.55;
+  drawerSettle(open?1:0);
+  return true;
+}
+function cancelDrawerDrag(){
+  if(drawerDrag&&drawerDrag.target)ccClickBlock=drawerDrag.target;
+  drawerDrag=null;
+  cancelDrawerSettle();
+  const scr=document.getElementById('screen');
+  if(scr)scr.classList.remove('drawer-dragging');
+  const d=$('#drawer'); if(!d)return;
+  drawerP=0;
+  d.classList.remove('on','anim','out');
+  d.style.opacity='';
+  d.style.transform='';
+  const h=$('#home'); if(h)h.style.transform='';
+}
 function closeDrawer(){
   if(curScreen!=='drawer')return;
   const d=$('#drawer');
   if(d.classList.contains('out'))return;
+  cancelDrawerSettle();
+  drawerDrag=null;
+  const scr=document.getElementById('screen');
+  if(scr)scr.classList.remove('drawer-dragging');
+  if(drawerCloseTimer){clearTimeout(drawerCloseTimer);drawerCloseTimer=null;}
+  drawerP=0;
+  d.style.opacity='';
+  d.style.transform='';
   d.classList.remove('anim');
   d.classList.add('out');
-  setTimeout(()=>{
+  const h=$('#home'); if(h)h.style.transform='';
+  drawerCloseTimer=setTimeout(()=>{
+    drawerCloseTimer=null;
     d.classList.remove('out');
+    d.style.opacity='';
+    d.style.transform='';
     setScreen(lockOrigin?'lock':'home');
   },290);
 }
@@ -7275,12 +7394,20 @@ function openDrawer(){
   /* 抽屉里的应用网格也需要实时的时钟/日历图标 */
   if(typeof deskIconsTick==='function')setTimeout(function(){try{deskIconsTick(true);}catch(e){}},0);
   closeShade();
+  cancelDrawerSettle();
+  drawerDrag=null;
+  ccClickBlock=null;
+  const scrD=document.getElementById('screen');
+  if(scrD)scrD.classList.remove('drawer-dragging');
+  if(drawerCloseTimer){clearTimeout(drawerCloseTimer);drawerCloseTimer=null;}
   renderDrawer($('#drawerSearch').value);
   setScreen('drawer');
   const d=$('#drawer');
-  d.classList.remove('anim');
-  void d.offsetWidth;
-  d.classList.add('anim');
+  d.classList.remove('anim','out');
+  d.style.opacity='';
+  d.style.transform='';
+  const h=$('#home'); if(h)h.style.transform='';
+  drawerP=1;
 }
 /* 最近任务的选择模式：多选后可批量关闭（此前只有一个提示性 toast） */
 let recentSelMode=false, recentSel=new Set();
@@ -7592,7 +7719,8 @@ function shadeSync(){
 function openShade(level){
   ensureBgLayers();   /* 打开控制中心前先恢复壁纸/背景，避免“消息跳转后壁纸消失” */
   closeSheets();
-  if(curScreen==='recents'||curScreen==='drawer')setScreen('home');
+  if(curScreen==='recents')setScreen('home');
+  /* 抽屉里打开控制中心时保留 curScreen='drawer'，关闭后原地回到抽屉，不再被 setScreen('home') 踢出 */
   try{ renderTiles(); }catch(e){}
   try{ if(level<2)closeQSEdit(); }catch(e){}
   shadeLevel=level;
@@ -7680,7 +7808,7 @@ function ccDragEnd(){
   const flick=d.vy;                    /* 像素/毫秒，向下为正 */
   const fast=Math.abs(flick)>0.5;
   if(d.mode==='open'){
-    const wantOpen=fast?flick>0:shadeP>0.34;
+    const wantOpen=fast?flick>0:shadeP>0.55;
     if(wantOpen)openShade(1);else closeShade();
     return true;
   }  if(d.mode==='shade'){                /* 起点在通知面板（一级） */
@@ -7701,6 +7829,14 @@ function ccDragEnd(){
   }else{
     openShade(2);
   }
+  return true;
+}
+/* 拖动被系统打断（pointercancel / 失焦）时也必须收尾，不能把 shadeP 留在中途 */
+function ccCancelDrag(){
+  if(!shadeDrag)return false;
+  shadeDrag=null;
+  $('#screen').classList.remove('cc-dragging');
+  if(clamp01(shadeP)>0.002||clamp01(qsP)>0.002) closeShade();
   return true;
 }
 function toggleShade(){
@@ -21647,16 +21783,53 @@ function init(){
   $('#drawerSearch').addEventListener('input',e=>renderDrawer(e.target.value));
   $('.drawer-search').addEventListener('click',e=>{if(!e.target.closest('input'))$('#drawerSearch').focus();});
   let drawerSwipeY=null;
+  const drawerUpperOpen=function(){
+    return !!document.querySelector('.sheet-layer.on,#powerMenu.on,#gboard.on,#sosOverlay.on,#emergency.on,#volumePanel.on,#volumeBackdrop.on,#shade.on,#qs.on,#recents.on');
+  };
+  const drawerCanCloseBySwipe=function(x,y){
+    /* 松手/当前触点已被更高层内容覆盖时，这次触控归更高层，不退出抽屉 */
+    const hit=document.elementFromPoint(x,y);
+    if(!hit||!hit.closest||!hit.closest('#drawer'))return false;
+    return !drawerUpperOpen();
+  };
+  const drawerSwipeClose=function(target,x,y){
+    if(curScreen!=='drawer'||!drawerCanCloseBySwipe(x,y))return false;
+    ccClickBlock=target||null;
+    closeDrawer();
+    return true;
+  };
   $('#drawer').addEventListener('pointerdown',e=>{
-    if(e.target.closest('.app-item,[data-act],.drawer-search,input,button')){drawerSwipeY=null;return;}
+    /* 抽屉内任意位置都可以启动向下退出手势；轻点/长按仍按原逻辑处理 */
     drawerSwipeY=e.clientY;
   });
   $('#drawer').addEventListener('pointerup',e=>{
     if(drawerSwipeY===null)return;
     const dy=e.clientY-drawerSwipeY;
     drawerSwipeY=null;
-    if(dy>60&&curScreen==='drawer')closeDrawer();
+    if(dy<=60)return;
+    drawerSwipeClose(e.target,e.clientX,e.clientY);
   });
+  $('#drawer').addEventListener('pointercancel',()=>{drawerSwipeY=null;});
+  /* 触摸滚动容器会吞掉 pointerup，补一套触摸手势，确保在列表/图标上向下滑也能退出 */
+  let drawerTouchY=null,drawerTouchX=null;
+  $('#drawer').addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){drawerTouchY=null;drawerTouchX=null;return;}
+    drawerTouchY=e.touches[0].clientY;
+    drawerTouchX=e.touches[0].clientX;
+  },{passive:true});
+  $('#drawer').addEventListener('touchmove',e=>{
+    if(drawerTouchY===null||e.touches.length!==1)return;
+    const t=e.touches[0];
+    const dy=t.clientY-drawerTouchY;
+    const dx=t.clientX-drawerTouchX;
+    if(dy<=60)return;
+    if(Math.abs(dx)>Math.abs(dy)*1.2)return;   /* 横向滑动不算下滑退出 */
+    drawerTouchY=null;drawerTouchX=null;
+    if(drawerSwipeClose(e.target,t.clientX,t.clientY)){
+      try{ e.preventDefault(); }catch(_){}
+    }
+  },{passive:false});
+  ['touchend','touchcancel'].forEach(ev=>$('#drawer').addEventListener(ev,()=>{drawerTouchY=null;drawerTouchX=null;},{passive:true}));
   $('#chSearch').addEventListener('input',()=>renderChat());
   $('#contactSearch').addEventListener('input',e=>renderContacts(e.target.value));
   document.addEventListener('input',e=>{ if(e.target&&e.target.id==='setSearch')a17SearchRun(e.target.value); });
@@ -21869,17 +22042,30 @@ function init(){
     }
   });
   let gy=null,gx=null,gd=null,gp='mouse';
+  /* 控制中心只从顶栏触发：--sb-h-total = 43px，这里取 44px 作为顶栏范围 */
+  const CC_TRIGGER_H=(function(){
+    try{
+      const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb-h-total'));
+      return v>0?v:44;
+    }catch(e){ return 44; }
+  })();
   $('#screen').addEventListener('pointerdown',e=>{
     gy=e.clientY;gx=e.clientX;gd=e.target;gp=e.pointerType||'mouse';
     /* 地图拖拽中：系统手势一律让路（地图自身 stopPropagation 之外的双保险） */
     if(mapDragActive)return;
     /* 控制中心手势起点判定：顶部下拉打开；面板内拖动可实时跟随手持 */
     const rect=$('#screen').getBoundingClientRect();
-    const sy=e.clientY-rect.top;
+    /* 机身由 fit() 缩放，顶栏阈值要换算回逻辑坐标，否则窄屏下 43px 会被放大成一大片 */
+    const sy=(e.clientY-rect.top)/((rect.height/808)||1);
     const tgt=e.target;
     const menuOpen=$('#appMenu').classList.contains('on');
+    /* 控制中心编辑页是原生滚动区域，不参与面板拖动/收起手势；否则纵向滑动会误退出控制中心 */
+    if(!menuOpen&&tgt.closest&&tgt.closest('#qsEdit')){
+      gy=null;gd=null;shadeDrag=null;
+      return;
+    }
     shadeDrag=null;
-    if(!menuOpen&&sy<56&&!tgt.closest('#nav')){   /* 顶部状态栏区域下拉：实时跟随手指（56px 内） */
+    if(!menuOpen&&sy<CC_TRIGGER_H&&!tgt.closest('#nav')){   /* 只有顶栏下拉才触发控制中心 */
       if(shadeLevel===0)ccDragStart('open',e.clientY,tgt);
       else if(shadeLevel===1)ccDragStart('shade',e.clientY,tgt);
       else ccDragStart('qs',e.clientY,tgt);
@@ -21890,19 +22076,59 @@ function init(){
       else if(inShade&&$('#shade').scrollTop<=0)ccDragStart('shade',e.clientY,tgt);
     }
   });
+  const maybeStartDrawerDrag=function(e){
+    if(drawerDrag||drawerAnim)return false;
+    if(e.pointerType==='mouse'&&e.buttons===0)return false;  /* 鼠标悬停/无按压不触发 */
+    if(gy===null||!gd)return false;
+    if(curScreen!=='home'||shadeLevel>0)return false;
+    if(!gd.closest)return false;
+    if(!gd.closest('#home'))return false;
+    if(gd.closest('#navPill'))return false;
+    if($('#appMenu').classList.contains('on'))return false;
+    const rect=$('#screen').getBoundingClientRect();
+    if((gy-rect.top)>rect.height-72)return false;      /* 底部手势区留给最近任务 */
+    const dx=e.clientX-gx,dy=e.clientY-gy;
+    if(dy>-12)return false;                            /* 必须明显向上移动 */
+    if(Math.abs(dx)>Math.abs(dy)*1.2)return false;     /* 横向手势让位给桌面翻页 */
+    if(!drawerBeginDrag())return false;
+    drawerDrag={y0:gy,target:gd,lastY:gy,lastT:performance.now(),vy:0};
+    const scr=document.getElementById('screen');
+    if(scr)scr.classList.add('drawer-dragging');
+    try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
+    drawerDragMove(e.clientY);
+    return true;
+  };
   $('#screen').addEventListener('pointermove',e=>{
     if(mapDragActive)return;
-    if(!shadeDrag)return;
-    /* 判定为横向滑动（如通知卡片横滑关闭）时让位给原有逻辑 */
+    if(drawerDrag){ drawerDragMove(e.clientY); return; }
+    if(!shadeDrag){ maybeStartDrawerDrag(e); return; }
     const dx=e.clientX-gx, dy=e.clientY-gy;
-    if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.2){shadeDrag=null;$('#screen').classList.remove('cc-dragging');return;}
+    /* 顶部下拉真正开始移动后才捕获指针：既不破坏轻点状态栏，又能保证移出屏幕后的 pointerup 收尾 */
+    if(shadeDrag.mode==='open'&&!shadeDrag.captured&&Math.abs(dy)>6){
+      try{ e.currentTarget.setPointerCapture(e.pointerId); shadeDrag.captured=true; }catch(_){}
+    }
+    /* 判定为横向滑动（如通知卡片横滑关闭）时让位给原有逻辑；若是顶部下拉中途转横向，则收尾 */
+    if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.2){
+      const mode=shadeDrag.mode;
+      if(mode==='open'){
+        ccCancelDrag();
+      }else{
+        shadeDrag=null;$('#screen').classList.remove('cc-dragging');
+        /* 面板本来已完全打开时的横滑（例如通知卡片）不在这里关闭；
+           但若 QS/通知面板正处于半途，则补一次落位，避免卡在中途 */
+        if(shadeLevel===2&&qsP<0.998)openShade(2);
+        else if(shadeLevel===1&&qsP>0.002)openShade(2);
+        else if(shadeLevel===1&&shadeP<0.998)openShade(1);
+      }
+      return;
+    }
     ccDragMove(e.clientY);
   });
-  $('#screen').addEventListener('pointercancel',()=>{if(shadeDrag){shadeDrag=null;$('#screen').classList.remove('cc-dragging');}});
+  $('#screen').addEventListener('pointercancel',()=>{ if(drawerDrag)cancelDrawerDrag(); if(shadeDrag) ccCancelDrag(); });
   /* 离开录音机或锁屏时停止录音计时，避免后台继续计时 */
   window.__recStop=function(){ if(recOn){ try{toggleRec();}catch(e){} } };
   $('#screen').addEventListener('pointerup',e=>{
-    if(gy===null){shadeDrag=null;return;}
+    if(gy===null){ if(drawerDrag) drawerDragEnd(e.clientY); if(shadeDrag) ccCancelDrag(); return; }
     /* 设备分流：电脑端（鼠标拖动）不触发返回/关闭应用/开抽屉/翻页等系统手势，
        只保留「顶部下拉控制中心」与「面板内拖动」两类显式操作 —— 这样在电脑端应用里
        按住鼠标下滑（选文字、拖列表）不会退出应用。触摸输入始终按手机处理。 */
@@ -21910,10 +22136,18 @@ function init(){
     const gestureOK=fromTouch||IS_TOUCH;
     const dy=e.clientY-gy,dx=e.clientX-gx;
     const rect=$('#screen').getBoundingClientRect();
+    const ccScale=(rect.height/808)||1;
     const startY=gy-rect.top;
     const startX=gx-rect.left;
     const gdEl=gd;gy=null;gd=null;
+    /* 从编辑页开始的触摸交给原生滚动，不进入通知面板/控制中心的纵向手势 */
+    if(gdEl&&gdEl.closest&&gdEl.closest('#qsEdit')){
+      if(shadeDrag) ccCancelDrag();
+      return;
+    }
     const gdDrawer=gdEl&&gdEl.closest&&gdEl.closest('#drawer');
+    /* 实时跟手的抽屉唤出：松手后从当前进度继续落位 */
+    if(drawerDrag){ drawerDragEnd(e.clientY); return; }
     /* 手势条自有处理（横滑切应用/上滑最近任务），避免与屏幕手势重复 */
     if(gdEl&&gdEl.closest&&gdEl.closest('#navPill')){shadeDrag=null;return;}
     /* 控制中心拖动：由进度与速度决定落点，动画可从当前帧继续 */
@@ -21955,9 +22189,9 @@ function init(){
       if(Math.abs(dy)>Math.abs(dx)){
         if(dy<-46){
           if(curScreen==='home'){ccClickBlock=gd||null;openDrawer();return;}
-          if(curScreen==='drawer'){ccClickBlock=gd||null;closeDrawer();return;}
           if(curScreen==='recents'){ccClickBlock=gd||null;setScreen(lockOrigin?'lock':'home');return;}
         }else if(dy>46){
+          if(startY>CC_TRIGGER_H*ccScale)return;
           if(curScreen==='home'){ccClickBlock=gd||null;openShade(1);return;}
           if(curScreen==='lock'){ccClickBlock=gd||null;openShade(1);return;}
         }
@@ -21994,16 +22228,40 @@ function init(){
       /* 只有触摸/手写笔才允许用手势退出应用；鼠标与触控板双指滚动不再触发 */
       if(curScreen==='app'&&(gp==='touch'||gp==='pen')&&(appAnimBusy||performance.now()-appOpenedAt<1200)){closeApp();return;}
       if(curScreen==='home'){openDrawer();return;}
-      if(curScreen==='drawer')closeDrawer();else if(curScreen==='recents')setScreen(lockOrigin?'lock':'home');
+      if(curScreen==='recents')setScreen(lockOrigin?'lock':'home');
     }else if(dy>46){
-      /* 锁屏下滑：打开通知面板（真机行为） */
-      if(curScreen==='lock'){openShade(1);return;}
+      /* 锁屏下滑：也只能从顶栏触发，和主屏保持一致 */
+      if(curScreen==='lock'){
+        if(startY>CC_TRIGGER_H*ccScale)return;
+        openShade(1);return;
+      }
       /* 通知面板再下滑：展开完整快捷设置 */
       if(shadeLevel===1){openShade(2);return;}
       if(shadeLevel===2)return;
       if(gdDrawer)return;
-      if(startY>24)return;   /* 只有从顶部状态栏下拉才呼出控制中心，避免应用内滑动误触 */
+      if(startY>CC_TRIGGER_H*ccScale)return;   /* 只有从顶部状态栏下拉才呼出控制中心，避免应用内滑动误触 */
         openShade(1);
+    }
+  });
+  /* 指针在 #screen 之外释放/被系统取消时，屏幕监听可能收不到；窗口级兜底必须落位 */
+  window.addEventListener('pointerup',function(e){
+    if(drawerDrag){ drawerDragEnd(e.clientY); return; }
+    if(!shadeDrag)return;
+    if(ccDragEnd())return;
+    if(clamp01(shadeP)>0.002||clamp01(qsP)>0.002) closeShade();
+  });
+  window.addEventListener('pointercancel',function(){
+    if(drawerDrag)cancelDrawerDrag();
+    if(shadeDrag) ccCancelDrag();
+  });
+  window.addEventListener('blur',function(){
+    if(drawerDrag||drawerAnim)cancelDrawerDrag();
+    if(shadeDrag) ccCancelDrag();
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      if(drawerDrag||drawerAnim)cancelDrawerDrag();
+      if(shadeDrag) ccCancelDrag();
     }
   });
   $('#screen').addEventListener('wheel',e=>{
@@ -22016,7 +22274,6 @@ function init(){
       openShade(1);   /* 与点击状态栏一致：先开一级（通知面板），再滚一次才展开快捷设置 */
     }else if(e.deltaY<-40){
       if(curScreen==='home')openDrawer();
-      else if(curScreen==='drawer')closeDrawer();
       else if(curScreen==='app')closeApp();
     }
   },{passive:true});
@@ -22025,6 +22282,11 @@ function init(){
   $('#navPill').addEventListener('pointerup',e=>{
     const dxx=pxp===null?0:e.clientX-pxp;
     const dup=py!==null?py-e.clientY:0;
+    /* 应用抽屉只允许“空白处向下滑”退出；手势条上滑/横滑/点击都不再离开抽屉 */
+    if(curScreen==='drawer'){
+      pillSwiped=true;   /* 吞掉手势条补发的 home click */
+      py=null;pxp=null; return;
+    }
     /* 手势条横滑：快速切换上一个应用（真机 quick switch） */
     if(Math.abs(dxx)>55&&hist.length>1&&!shadeLevel&&curScreen!=='lock'){
       const prev=hist[hist.length-2];
@@ -22531,8 +22793,13 @@ function fit(){
     el.addEventListener('touchend',()=>{y0=null;},{passive:true});
   };
   swipeUpClose('#shade',()=>{ shadeLevel>=2?collapseShade():closeShade(); });
-  swipeUpClose('#qs',()=>{ shadeLevel>=2?collapseShade():closeShade(); });
-  swipeUpClose('#drawer',()=>{ if(curScreen==='drawer')closeDrawer(); });
+  swipeUpClose('#qs',()=>{
+    /* 编辑磁贴页在上滑滚动时不能被当成“上滑收起控制中心” */
+    const ed=document.getElementById('qsEdit');
+    if(ed&&ed.classList.contains('on'))return;
+    shadeLevel>=2?collapseShade():closeShade();
+  });
+  /* 应用抽屉不再响应上滑/滚轮退出；退出只保留抽屉内向下滑动 */
   swipeUpClose('#recents',()=>{ if(curScreen==='recents')setScreen(lockOrigin?'lock':'home'); });
   setTimeout(fit,60);
 })();
