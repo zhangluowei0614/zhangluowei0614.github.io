@@ -107,7 +107,11 @@ input{font:inherit;border:0;outline:0;background:none;color:inherit}
 .desk-actions button:hover{background:rgba(255,255,255,.15)}
 .zoom-label{color:#dfe3f2;font-size:12px;min-width:42px;text-align:center;align-self:center}
 .desk-hint{color:#8d93ab;font-size:11px;max-width:440px;width:100%;text-align:center;line-height:1.65}
-.phone-wrap{width:360px;height:808px;position:relative}
+.phone-wrap{width:360px;height:808px;position:relative;visibility:hidden;opacity:0;transition:opacity .18s ease}
+/* 首帧保护：fit() 量好并套用缩放后才显示整页，避免加载瞬间以 1:1 未缩放状态闪一下 */
+html.phone-ready .phone-wrap{visibility:visible;opacity:1}
+html:not(.phone-ready) .desk{visibility:hidden;opacity:0}
+html.phone-ready .desk{visibility:visible;opacity:1;transition:opacity .18s ease}
 .phone{
   position:absolute;left:0;top:0;width:360px;height:808px;background:linear-gradient(145deg,#3a3d46,#17181d 55%,#0c0d11);border-radius:56px;
   box-shadow:0 34px 80px rgba(0,0,0,.65),0 5px 16px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.05),inset 0 0 0 3.5px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.14);
@@ -3412,10 +3416,11 @@ html #screen .app .gv-top>:first-child:empty{display:none !important}
 /* ---- 手机边框 & 实体按键（参考图蓝色金属框） ---- */
 .phone{background:transparent;box-shadow:none;border-radius:52px}
 .phone-frame{position:absolute;left:50%;top:50%;width:360px;height:808px;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
-.phone-frame::before{content:"";position:absolute;inset:-18px;border-radius:70px;
+/* 手机框同心圆角：屏幕 44 → 黑边外 44+9=53 → 金属框外 53+9=62，保证黑边与边框四角等宽 */
+.phone-frame::before{content:"";position:absolute;inset:-18px;border-radius:62px;
   background:linear-gradient(150deg,#b3c6ff 0%,#6180f5 14%,#2c47cc 40%,#1a309d 66%,#4d6ae8 86%,#a3b9ff 100%);
   box-shadow:0 30px 70px rgba(0,0,0,.6),0 4px 14px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.35)}
-.phone-frame::after{content:"";position:absolute;inset:-9px;border-radius:60px;background:#050506;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.phone-frame::after{content:"";position:absolute;inset:-9px;border-radius:53px;background:#050506;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
 .phone>.screen{position:relative;z-index:2;border-radius:44px;background:#000}
 .side{left:calc(50% + 194px);right:auto;width:6px;background:linear-gradient(90deg,#1d2d8c,#5c78f0 42%,#2c3fa8);z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 1px 0 1px rgba(255,255,255,.4)}
 .side.power-deco{right:auto;left:calc(50% + 194px);top:211px;width:6px;height:66px;border-radius:0 3px 3px 0}
@@ -22444,6 +22449,7 @@ function fit(){
     document.body.style.overflowY=fits1?'hidden':'';
   }catch(e){}
   $('#zoomLabel').textContent=Math.round(zoom*100)+'%';
+  try{ document.documentElement.classList.add('phone-ready'); }catch(e){}
 }
 /* ============ 手机端 / 触摸设备适配 ============
    手机上没有鼠标，手势全部走 pointer/touch：
@@ -22564,6 +22570,14 @@ wireSafeReboot('.desk-actions [data-act="reboot"]');
   }
 }
 setTimeout(()=>$('#splash').classList.add('off'),1600);
+/* 兜底：fit() 若因异常没有跑完，也不能让机身一直藏着 */
+setTimeout(function(){
+  try{
+    if(!document.documentElement.classList.contains('phone-ready')) fit();
+  }catch(e){
+    try{ document.documentElement.classList.add('phone-ready'); }catch(_){}
+  }
+},2500);
   /* 开机后台预热远端会话：等开机动画与首屏渲染都过去再开始，别抢带宽 */
   try{ setTimeout(function(){ try{ crPrewarm(); }catch(e){} }, 3200); }catch(e){}
   /* 桌面时钟/日历实时更新：立即启动 + 兜底重启
